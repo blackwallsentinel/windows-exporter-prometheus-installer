@@ -24,9 +24,8 @@ def install_windows_exporter():
     
     msi_path = "windows_exporter.msi"
     try:
-        # Use stream=True to handle large files efficiently
         with requests.get(msi_url, stream=True) as r:
-            r.raise_for_status()  # Check for HTTP errors
+            r.raise_for_status()
             
             with open(msi_path, 'wb') as f:
                 for chunk in r.iter_content(chunk_size=8192):
@@ -40,7 +39,7 @@ def install_windows_exporter():
         print(f"An error occurred: {e}")
 
 if __name__ == "__main__":
-    
+
     try:
         install_windows_exporter()
     except Exception as e:

@@ -4,7 +4,7 @@ import subprocess
 import requests
 import yaml
 import ctypes
-
+from utilitarians import get_windows_installer_port
 def is_admin():
     try:
         return ctypes.windll.shell32.IsUserAnAdmin()
@@ -76,11 +76,12 @@ def install_windows_exporter(port = 9182):
         print(f"An unexpected error occurred: {e}")
 
 if __name__ == "__main__":
-
+    if not is_admin():
+        print("[-] Run this script as an administrator.")
+        sys.exit(1)
     try:
         download_windows_exporter()
-        
-        port =  9184
+        port = get_windows_installer_port()
         install_windows_exporter(port = port)
 
 

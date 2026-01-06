@@ -46,23 +46,20 @@ def install_windows_exporter(port = 9182):
     msi_path = "windows_exporter.msi"
     cmd = [
         "msiexec.exe", 
-        "/i",          # Install flag
+        "/i",         
         msi_path, 
         "/qn", 
         "/norestart",
-        f"LISTEN_PORT={port}" # Custom port property
+        f"LISTEN_PORT={port}" 
     ]
     
     print(f"Starting installation: {msi_path}")
     
     try:
-        # We use subprocess.run to capture the return code without immediately raising an error
+    
         result = subprocess.run(cmd, check=False, shell=False)
         
-        # MSI Exit Codes:
-        # 0    -> Success
-        # 1641 -> Success (Hard reboot initiated)
-        # 3010 -> Success (Soft reboot required)
+      
         if result.returncode in [0, 1641, 3010]:
             if result.returncode == 3010:
                 print("Installation successful, but a restart is required.")

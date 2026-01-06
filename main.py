@@ -4,7 +4,9 @@ import subprocess
 import requests
 import yaml
 import ctypes
-from utilitarians import get_windows_installer_port
+from utilitarians import get_windows_installer_port, get_prometheus_config_file_path
+
+
 def is_admin():
     try:
         return ctypes.windll.shell32.IsUserAnAdmin()
@@ -75,6 +77,28 @@ def install_windows_exporter(port = 9182):
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
 
+def add_scrape_job(file_path, port):
+    with open(file_path, 'r') as file:
+        config = yaml.safe_load(file) or {}
+
+    if 'scrape_configs' not in config or config['scrape_configs'] is None:
+        config['scrape_configs'] = []
+
+    new_job = {
+        'job_name': 'my-exporter',
+        'static_configs': [
+            {
+                'targets': [f'localhost:{port}']
+            }
+        ]
+    }
+
+    config['scrape_configs'].append(new_job)
+
+    with open(file_path, 'w') as file:
+        yaml.dump(config, file, default_flow_style=False, sort_keys=False)
+
+
 if __name__ == "__main__":
     if not is_admin():
         print("[-] Run this script as an administrator.")
@@ -83,8 +107,7 @@ if __name__ == "__main__":
         download_windows_exporter()
         port = get_windows_installer_port()
         install_windows_exporter(port = port)
-
-
-
+        prometheus_config_file_path = get_prometheus_config_file_path()
+        add_scrape_job(prometheus_config_file_path, port)
     except Exception as e:
         print(f"[-] An error occurred: {e}")

@@ -15,3 +15,23 @@ def get_windows_installer_port():
                 
         except ValueError:
             print(f"Invalid input: '{port_input}' is not a valid integer. Please try again.")
+
+import tkinter as tk
+from tkinter import filedialog
+import os
+
+def get_prometheus_config_file_path():
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+
+    initial_dir = r"C:\Program Files" if os.name == 'nt' else os.getcwd()
+
+    file_path = filedialog.askopenfilename(
+        title="Select prometheus.yml",
+        initialdir=initial_dir,
+        filetypes=[("YAML files", "*.yml *.yaml"), ("All files", "*.*")]
+    )
+
+    root.destroy()
+    return file_path
